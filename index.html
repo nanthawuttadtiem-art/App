@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Improvement Pro Max</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5;
+            --accent: #f43f5e; --bg: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0; background-color: var(--bg);
+            background-image: radial-gradient(circle at top right, #e0e7ff, transparent), 
+                              radial-gradient(circle at bottom left, #ffedd5, transparent);
+            min-height: 100vh; color: #1e293b;
+        }
+
+        .container {
+            width: 95%; max-width: 450px; margin: 20px auto;
+            background: var(--glass); backdrop-filter: blur(10px);
+            border-radius: 24px; padding: 25px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        h2, h3 { color: #0f172a; font-weight: 800; margin-bottom: 20px; }
+
+        input, select, button {
+            width: 100%; padding: 14px; margin-top: 12px; border-radius: 12px;
+            border: 1px solid #e2e8f0; font-size: 16px; transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        input:focus { outline: none; border-color: var(--primary); ring: 2px var(--primary); }
+
+        button {
+            background: var(--primary); color: white; border: none;
+            font-weight: 600; cursor: pointer; margin-top: 15px;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .card {
+            background: white; padding: 18px; margin: 12px 0; border-radius: 16px;
+            border: 1px solid #f1f5f9; display: flex; align-items: center;
+            cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 15px 0; }
+        .stat-card { background: #f1f5f9; padding: 15px; border-radius: 12px; text-align: center; }
+        .stat-card b { font-size: 20px; color: var(--primary); }
+
+        .page { display: none; }
+        .active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .badge-income { background: #dcfce7; color: #166534; }
+        .badge-expense { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="loginPage" class="page active">
+        <div style="text-align:center; font-size: 40px;">🌱</div>
+        <h2 style="text-align:center;">Life Improve</h2>
+        <input type="email" id="loginEmail" placeholder="อีเมล">
+        <input type="password" id="loginPass" placeholder="รหัสผ่าน">
+        <button onclick="login()">เข้าสู่ระบบ</button>
+        <button style="background:none; color:var(--primary)" onclick="showPage('registerPage')">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+    </div>
+
+    <div id="registerPage" class="page">
+        <h3>ตั้งค่าเป้าหมายสุขภาพ</h3>
+        <input type="email" id="regEmail" placeholder="อีเมล">
+        <input type="password" id="regPass" placeholder="รหัสผ่าน">
+        <hr>
+        <select id="gender"><option value="male">เพศชาย</option><option value="female">เพศหญิง</option></select>
+        <div class="stat-grid">
+            <input type="number" id="weight" placeholder="น้ำหนัก (kg)">
+            <input type="number" id="height" placeholder="ส่วนสูง (cm)">
+        </div>
+        <input type="number" id="age" placeholder="อายุ">
+        <select id="activity">
+            <option value="1.2">นั่งทำงานอยู่กับที่ ไม่ค่อยออกกำลังกาย</option>
+            <option value="1.375">ออกกำลังกายเบาๆ (1-3 วัน/สัปดาห์)</option>
+            <option value="1.55">ออกกำลังกายปานกลาง (3-5 วัน/สัปดาห์)</option>
+            <option value="1.725">ออกกำลังกายหนัก (6-7 วัน/สัปดาห์)</option>
+        </select>
+        <button onclick="register()">คำนวณ TDEE และสมัครสมาชิก</button>
+    </div>
+
+    <div id="menuPage" class="page">
+        <h2 id="userHello">สวัสดี!</h2>
+        <div style="background: var(--primary); color: white; padding: 20px; border-radius: 20px; margin-bottom: 20px;">
+            <div style="font-size: 14px; opacity: 0.9;">เป้าหมายแคลอรี่วันนี้ (เพื่อลดน้ำหนัก)</div>
+            <div style="font-size: 32px; font-weight: 800;"><span id="goalCal">0</span> <small style="font-size:14px">kcal</small></div>
+        </div>
+        <div class="card" onclick="showPage('moneyPage')"><span>💰</span>&nbsp;&nbsp;<b>การเงินรายวัน</b></div>
+        <div class="card" onclick="showPage('healthPage')"><span>🏃</span>&nbsp;&nbsp;<b>สุขภาพ & นับก้าว</b></div>
+        <div class="card" onclick="showPage('summaryPage')"><span>📊</span>&nbsp;&nbsp;<b>สรุปภาพรวม</b></div>
+        <button style="background: #f1f5f9; color: #64748b;" onclick="logout()">ออกจากระบบ</button>
+    </div>
+
+    <div id="healthPage" class="page">
+        <h3>🏃 สุขภาพวันนี้</h3>
+        <div id="pedometerSupport" style="font-size:12px; color:var(--accent); text-align:center;"></div>
+        <div class="stat-grid">
+            <div class="stat-card">ก้าวเดิน<br><b id="realSteps">0</b></div>
+            <div class="stat-card">กินไปแล้ว<br><b id="tempCal">0</b> kcal</div>
+        </div>
+        <select id="foodDb" onchange="addFood()">
+            <option value="0">-- เลือกเมนูอาหาร --</option>
+            <option value="350">ข้าวมันไก่ (350)</option>
+            <option value="450">กะเพราไข่ (450)</option>
+            <option value="150">ผลไม้รวม (150)</option>
+            <option value="600">สเต็กหมู (600)</option>
+        </select>
+        <button onclick="saveHealth()">บันทึกข้อมูลวันนี้</button>
+        <button class="btn-secondary" onclick="showPage('menuPage')">กลับ</button>
+    </div>
+
+    <div id="summaryPage" class="page">
+        <h3>📊 กราฟสรุปผล</h3>
+        <input type="month" id="reportMonth" onchange="renderSummary()">
+        <canvas id="healthChart" height="200"></canvas>
+        <div id="summaryStats" class="stat-grid"></div>
+        <div id="logHistory" style="margin-top:20px; max-height: 200px; overflow-y: auto;"></div>
+        <button class="btn-secondary" onclick="showPage('menuPage')">กลับ</button>
+    </div>
+
+    <div id="moneyPage" class="page">
+        <h3>💰 การเงิน</h3>
+        <select id="mType"><option value="income">รายรับ</option><option value="expense">รายจ่าย</option></select>
+        <input type="number" id="mAmt" placeholder="จำนวนเงิน">
+        <input type="text" id="mNote" placeholder="รายละเอียด">
+        <button onclick="saveMoney()">บันทึกรายการ</button>
+        <button class="btn-secondary" onclick="showPage('menuPage')">กลับ</button>
+    </div>
+</div>
+
+<script>
+    let users = JSON.parse(localStorage.getItem("life_v4_users")) || [];
+    let session = JSON.parse(sessionStorage.getItem("life_v4_session")) || null;
+    let chartObj = null;
+    let currentSteps = 0;
+    let accumulatedCal = 0;
+
+    // --- TDEE Logic ---
+    function calculateTDEE(g, w, h, a, act) {
+        let bmr = (g === 'male') ? (10 * w) + (6.25 * h) - (5 * a) + 5 : (10 * w) + (6.25 * h) - (5 * a) - 161;
+        return Math.round(bmr * act);
+    }
+
+    function register() {
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPass').value;
+        const w = parseFloat(document.getElementById('weight').value);
+        const h = parseFloat(document.getElementById('height').value);
+        const a = parseInt(document.getElementById('age').value);
+        const act = parseFloat(document.getElementById('activity').value);
+        const gender = document.getElementById('gender').value;
+
+        if(!email || !w || !h) return alert("กรุณากรอกข้อมูลให้ครบ");
+
+        const tdee = calculateTDEE(gender, w, h, a, act);
+        const goal = tdee - 500; // เป้าหมายลดน้ำหนัก (ทานให้น้อยกว่าใช้ 500 kcal)
+
+        users.push({ email, pass, tdee, goal, logs: {} });
+        localStorage.setItem("life_v4_users", JSON.stringify(users));
+        alert("สมัครสมาชิกสำเร็จ! TDEE ของคุณคือ " + tdee);
+        showPage('loginPage');
+    }
+
+    function login() {
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPass').value;
+        const user = users.find(u => u.email === email && u.pass === pass);
+        if(user) {
+            session = user;
+            sessionStorage.setItem("life_v4_session", JSON.stringify(user));
+            setupDashboard();
+            showPage('menuPage');
+        } else alert("ล็อกอินไม่สำเร็จ");
+    }
+
+    function setupDashboard() {
+        document.getElementById('userHello').innerText = "สวัสดี, " + session.email.split('@')[0];
+        document.getElementById('goalCal').innerText = session.goal;
+        initPedometer();
+    }
+
+    // --- Pedometer Logic (Browser API) ---
+    function initPedometer() {
+        if ('DeviceOrientationEvent' in window && 'ontouchstart' in window) {
+            document.getElementById('pedometerSupport').innerText = "📱 ระบบนับก้าวพร้อมทำงาน";
+            window.addEventListener('devicemotion', (e) => {
+                let acc = e.accelerationIncludingGravity;
+                let totalAcc = Math.sqrt(acc.x**2 + acc.y**2 + acc.z**2);
+                if (totalAcc > 12) { // Threshold อย่างง่ายสำหรับนับก้าว
+                    currentSteps++;
+                    document.getElementById('realSteps').innerText = currentSteps;
+                }
+            });
+        }
+    }
+
+    function addFood() {
+        const val = parseFloat(document.getElementById('foodDb').value);
+        if(val > 0) {
+            accumulatedCal += val;
+            document.getElementById('tempCal').innerText = accumulatedCal;
+            document.getElementById('foodDb').value = "0";
+        }
+    }
+
+    function saveHealth() {
+        const today = new Date().toISOString().split('T')[0];
+        if(!session.logs[today]) session.logs[today] = { inc:0, exp:0, kcal:0, steps:0 };
+        
+        session.logs[today].kcal += accumulatedCal;
+        session.logs[today].steps += currentSteps;
+        
+        updateStorage();
+        alert("บันทึกสุขภาพแล้ว!");
+        accumulatedCal = 0; currentSteps = 0;
+        showPage('menuPage');
+    }
+
+    function saveMoney() {
+        const today = new Date().toISOString().split('T')[0];
+        const amt = parseFloat(document.getElementById('mAmt').value) || 0;
+        const type = document.getElementById('mType').value;
+        
+        if(!session.logs[today]) session.logs[today] = { inc:0, exp:0, kcal:0, steps:0 };
+        if(type === 'income') session.logs[today].inc += amt;
+        else session.logs[today].exp += amt;
+
+        updateStorage();
+        alert("บันทึกการเงินแล้ว");
+        showPage('menuPage');
+    }
+
+    function updateStorage() {
+        const idx = users.findIndex(u => u.email === session.email);
+        users[idx] = session;
+        localStorage.setItem("life_v4_users", JSON.stringify(users));
+        sessionStorage.setItem("life_v4_session", JSON.stringify(session));
+    }
+
+    function renderSummary() {
+        const month = document.getElementById('reportMonth').value;
+        const dates = Object.keys(session.logs).filter(d => d.startsWith(month)).sort();
+        
+        const labels = [], kcalData = [], stepsData = [];
+        let totalExp = 0, totalInc = 0;
+
+        const historyHtml = dates.map(d => {
+            const l = session.logs[d];
+            totalExp += l.exp; totalInc += l.inc;
+            labels.push(d.split('-')[2]);
+            kcalData.push(l.kcal);
+            stepsData.push(l.steps);
+            return `<div class="history-item" style="font-size:12px; border-bottom:1px solid #eee; padding:10px 0;">
+                <b>${d}</b>: 🍲 ${l.kcal} kcal | 👣 ${l.steps} ก้าว | <span class="badge badge-income">+${l.inc}</span> <span class="badge badge-expense">-${l.exp}</span>
+            </div>`;
+        }).join('');
+
+        document.getElementById('logHistory').innerHTML = historyHtml;
+        document.getElementById('summaryStats').innerHTML = `
+            <div class="stat-card">จ่ายรวม<br><b>${totalExp}</b></div>
+            <div class="stat-card">รับรวม<br><b>${totalInc}</b></div>
+        `;
+
+        const ctx = document.getElementById('healthChart').getContext('2d');
+        if(chartObj) chartObj.destroy();
+        chartObj = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'แคลอรี่ที่กิน',
+                    data: kcalData,
+                    borderColor: '#6366f1',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)'
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'summaryPage') renderSummary();
+    }
+
+    function logout() { sessionStorage.clear(); location.reload(); }
+</script>
+</body>
+</html>
